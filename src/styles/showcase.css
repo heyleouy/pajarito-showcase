@@ -209,17 +209,15 @@ figcaption {
 }
 .sc-compare {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(360px, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr));
   gap: var(--pj-space-4);
-  overflow-x: auto;
   list-style: none;
   margin: 0;
   padding: 0 0 var(--pj-space-4);
   align-items: start;
 }
 .sc-compare[data-width='mobile'] {
-  grid-auto-columns: 300px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
 }
 .sc-col {
   display: grid;
