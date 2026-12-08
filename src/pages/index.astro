@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import VariantLinks from '../components/VariantLinks.astro';
+import { SCREENS, VARIANTS, shot } from '../data/variants';
+---
+
+<Base title="Variantes" current="variants">
+  <section class="sc-intro">
+    <p class="pj-eyebrow">pajarito · 10 ramas de UI</p>
+    <h1 class="pj-display">Nueve conceptos y la UI actual, con la misma funcionalidad.</h1>
+    <p class="pj-muted">
+      Cada tarjeta es una rama de <code>pajarito-platform</code>. Las capturas son de la app real, en desktop (1440) y mobile (390).
+      La vista <a href="/compare/explore/">Comparar</a> pone una pantalla de todas las variantes lado a lado, junto al diseño de origen.
+    </p>
+  </section>
+
+  <ul class="sc-grid">
+    {
+      VARIANTS.map((v) => (
+        <li class="pj-card sc-card" id={v.name}>
+          <div class="sc-card__head">
+            <span class="pj-badge pj-badge--neutral">{v.tool}</span>
+            <h2 class="pj-h">
+              <a href={`/v/${v.name}/`}>{v.concept}</a>
+            </h2>
+            <p class="pj-muted">{v.pitch}</p>
+          </div>
+          <a class="sc-thumbs" href={`/v/${v.name}/`} aria-label={`Ver ${v.tool} · ${v.concept}`}>
+            <img src={shot(v, 'explore', 'desktop')} alt="" loading="lazy" class="sc-thumb sc-thumb--desktop" />
+            <img src={shot(v, 'explore', 'mobile')} alt="" loading="lazy" class="sc-thumb sc-thumb--mobile" />
+          </a>
+          <details class="sc-more">
+            <summary>Pantallas clave</summary>
+            <ul class="sc-mini">
+              {SCREENS.map((s) => (
+                <li>
+                  <a href={`/v/${v.name}/#${s.id}`}>
+                    <img src={shot(v, s.id, 'desktop')} alt="" loading="lazy" />
+                    <span>{s.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+          <p class="pj-hint">Diseñado en origen: {v.covered.join(', ')}.</p>
+          <VariantLinks v={v} />
+        </li>
+      ))
+    }
+  </ul>
+</Base>

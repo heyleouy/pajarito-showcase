@@ -1,0 +1,86 @@
+---
+import Base from '../../layouts/Base.astro';
+import VariantLinks from '../../components/VariantLinks.astro';
+import { SCREENS, VARIANTS, shot, source, type Variant } from '../../data/variants';
+import { hasPublic } from '../../lib/files';
+
+export function getStaticPaths() {
+  return VARIANTS.map((v) => ({ params: { name: v.name }, props: { v } }));
+}
+const { v } = Astro.props as { v: Variant };
+const src = (s: string, w: 'desktop' | 'mobile') => (hasPublic(source(v, s, w)) ? source(v, s, w) : null);
+---
+
+<Base title={`${v.tool} · ${v.concept}`} current="variants">
+  <section class="sc-intro">
+    <p class="pj-eyebrow">{v.tool} · <code>ui/{v.name}</code></p>
+    <h1 class="pj-display">{v.concept}</h1>
+    <p class="pj-muted">{v.pitch}</p>
+    <p>Diseñado en origen: {v.covered.join(', ')}. El resto de las pantallas adopta su lenguaje visual.</p>
+    <VariantLinks v={v} />
+  </section>
+
+  {
+    SCREENS.map((s) => {
+      const sd = src(s.id, 'desktop');
+      const sm = src(s.id, 'mobile');
+      return (
+        <section class="sc-screen" id={s.id}>
+          <h2 class="pj-section-title">
+            {s.label}
+            {v.sourceUrl && <span class={`pj-badge ${sd || sm ? 'pj-badge--active' : 'pj-badge--neutral'}`}>{sd || sm ? 'diseñada en origen' : 'adaptada'}</span>}
+          </h2>
+          <div class="sc-pair">
+            <figure>
+              <img src={shot(v, s.id, 'desktop')} alt={`${s.label}, desktop 1440`} loading="lazy" />
+              <figcaption>Rama · desktop 1440</figcaption>
+            </figure>
+            <figure class="sc-pair__mobile">
+              <img src={shot(v, s.id, 'mobile')} alt={`${s.label}, mobile 390`} loading="lazy" />
+              <figcaption>Rama · mobile 390</figcaption>
+            </figure>
+          </div>
+          {(sd || sm) && (
+            <div class="sc-pair sc-pair--source">
+              {sd && (
+                <figure>
+                  <img src={sd} alt={`${s.label}, diseño de origen desktop`} loading="lazy" />
+                  <figcaption>Origen ({v.tool}) · desktop</figcaption>
+                </figure>
+              )}
+              {sm && (
+                <figure class="sc-pair__mobile">
+                  <img src={sm} alt={`${s.label}, diseño de origen mobile`} loading="lazy" />
+                  <figcaption>Origen ({v.tool}) · mobile</figcaption>
+                </figure>
+              )}
+            </div>
+          )}
+        </section>
+      );
+    })
+  }
+
+  {
+    Object.keys(v.extras).length > 0 && (
+      <section class="sc-screen" id="extras">
+        <h2 class="pj-section-title">Otras referencias de origen</h2>
+        <ul class="sc-extras">
+          {Object.entries(v.extras).flatMap(([stem, caption]) =>
+            (['desktop', 'mobile'] as const)
+              .map((w) => src(stem, w))
+              .filter((u): u is string => u !== null)
+              .map((u) => (
+                <li>
+                  <figure>
+                    <img src={u} alt={caption} loading="lazy" />
+                    <figcaption>{caption}{u.includes('@mobile') ? ' · mobile' : ''}</figcaption>
+                  </figure>
+                </li>
+              )),
+          )}
+        </ul>
+      </section>
+    )
+  }
+</Base>

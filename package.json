@@ -1,0 +1,29 @@
+{
+  "name": "pajarito-showcase",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.23.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "design-system": "pnpm --dir ../pajarito-design-system build",
+    "dev": "pnpm run design-system && astro dev --host 127.0.0.1 --port 4430",
+    "build": "pnpm run design-system && node scripts/check.mjs && astro build",
+    "preview": "python3 -m http.server 4430 --bind 127.0.0.1 --directory dist",
+    "check": "node scripts/check.mjs",
+    "up": "bash scripts/up.sh",
+    "down": "bash scripts/down.sh",
+    "capture": "bash scripts/capture.sh",
+    "sync-sources": "bash scripts/sync-sources.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
+    "@fontsource-variable/manrope": "^5.2.8",
+    "@pajarito/design-system": "link:../pajarito-design-system",
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.55.1"
+  }
+}

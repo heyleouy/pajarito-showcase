@@ -1,0 +1,15 @@
+---
+import { branchOf, branchUrl, inventoryUrl, liveUrl, type Variant } from '../data/variants';
+
+interface Props {
+  v: Variant;
+}
+const { v } = Astro.props;
+---
+
+<ul class="sc-links">
+  <li><a class="pj-btn pj-btn--primary pj-btn--sm" href={liveUrl(v)}>Probar en vivo <span class="pj-mono">:{v.port}</span></a></li>
+  <li><a class="pj-btn pj-btn--ghost pj-btn--sm" href={branchUrl(v)}>Rama <code>{branchOf(v)}</code></a></li>
+  <li><a class="pj-btn pj-btn--ghost pj-btn--sm" href={inventoryUrl(v)}>Inventario</a></li>
+  {v.sourceUrl && <li><a class="pj-btn pj-btn--ghost pj-btn--sm" href={v.sourceUrl}>Diseño en {v.tool}</a></li>}
+</ul>

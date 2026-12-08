@@ -1,0 +1,38 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/manrope';
+import '@pajarito/design-system/pajarito.css';
+import '../styles/showcase.css';
+
+interface Props {
+  title: string;
+  current?: 'variants' | 'compare';
+}
+const { title, current } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · pajarito UI showcase</title>
+  </head>
+  <body>
+    <a class="pj-skip-link" href="#main">Saltar al contenido</a>
+    <header class="sc-header">
+      <a class="sc-brand" href="/"><span class="pj-wordmark">pajarito</span><span class="pj-muted">UI showcase</span></a>
+      <nav class="sc-nav" aria-label="Secciones">
+        <a href="/" aria-current={current === 'variants' ? 'page' : undefined}>Variantes</a>
+        <a href="/compare/explore/" aria-current={current === 'compare' ? 'page' : undefined}>Comparar</a>
+      </nav>
+    </header>
+    <main id="main" class="sc-main">
+      <slot />
+    </main>
+    <footer class="sc-footer pj-muted">
+      Capturas tomadas con cuentas demo ficticias (<code>*.demo.test</code>). "Probar en vivo" requiere
+      <code>pnpm up</code> en este repo.
+    </footer>
+  </body>
+</html>

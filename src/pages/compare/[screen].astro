@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SCREENS, VARIANTS, shot, source, type ScreenId } from '../../data/variants';
+import { hasPublic } from '../../lib/files';
+
+export function getStaticPaths() {
+  return SCREENS.map((s) => ({ params: { screen: s.id }, props: { screen: s.id, label: s.label } }));
+}
+const { screen, label } = Astro.props as { screen: ScreenId; label: string };
+---
+
+<Base title={`Comparar · ${label}`} current="compare">
+  <section class="sc-intro">
+    <h1 class="pj-display">Comparar: {label}</h1>
+    <nav class="pj-tabs" aria-label="Pantalla">
+      {SCREENS.map((s) => <a class="pj-tab" href={`/compare/${s.id}/`} aria-current={s.id === screen ? 'page' : undefined}>{s.label}</a>)}
+    </nav>
+    <form class="sc-filter" data-compare-filter hidden>
+      <fieldset class="pj-fieldset">
+        <legend class="pj-label">Variantes</legend>
+        <div class="pj-chips">
+          {VARIANTS.map((v) => (
+            <label class="pj-chip">
+              <input type="checkbox" name="v" value={v.name} checked />
+              {v.tool === 'pajarito' ? 'Actual' : `${v.tool} · ${v.concept}`}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset class="pj-fieldset">
+        <legend class="pj-label">Tamaño</legend>
+        <div class="pj-segmented">
+          <label><input type="radio" name="w" value="desktop" checked /> Desktop 1440</label>
+          <label><input type="radio" name="w" value="mobile" /> Mobile 390</label>
+        </div>
+      </fieldset>
+      <label class="pj-check"><input type="checkbox" name="src" checked /> Mostrar diseño de origen</label>
+    </form>
+  </section>
+
+  <ul class="sc-compare" data-width="desktop">
+    {
+      VARIANTS.map((v) => {
+        const sources = (['desktop', 'mobile'] as const).filter((w) => hasPublic(source(v, screen, w)));
+        return (
+          <li class="pj-card sc-col" data-variant={v.name}>
+            <h2 class="pj-h">
+              <a href={`/v/${v.name}/#${screen}`}>{v.tool === 'pajarito' ? 'UI actual' : v.concept}</a>
+            </h2>
+            <p class="pj-hint">{v.tool} · <a href={`http://127.0.0.1:${v.port}`}>:{v.port}</a></p>
+            {(['desktop', 'mobile'] as const).map((w) => (
+              <figure data-w={w}>
+                <img src={shot(v, screen, w)} alt={`${v.concept}, ${label}, ${w}`} loading="lazy" />
+                <figcaption>Rama · {w}</figcaption>
+              </figure>
+            ))}
+            {sources.map((w) => (
+              <figure data-w={w} data-source>
+                <img src={source(v, screen, w)} alt={`${v.concept}, ${label}, diseño de origen ${w}`} loading="lazy" />
+                <figcaption>Origen · {v.tool} · {w}</figcaption>
+              </figure>
+            ))}
+            {v.sourceUrl && sources.length === 0 && <p class="pj-hint" data-source>Sin diseño de origen: pantalla adaptada.</p>}
+          </li>
+        );
+      })
+    }
+  </ul>
+  <script src="../../scripts/compare.ts"></script>
+</Base>
