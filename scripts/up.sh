@@ -45,7 +45,7 @@ for row in "${VARIANTS[@]}"; do
     head+="$(git -C "$d" rev-parse HEAD):$( (git -C "$d" diff HEAD; git -C "$d" ls-files -o --exclude-standard | xargs -I{} cat "$d/{}" 2>/dev/null) | shasum | cut -c1-12);"
   done
   stale=0
-  [[ ! -f "$web/dist/server/entry.mjs" || "$(cat "$RUN/$name.built" 2>/dev/null)" != "$head" ]] && stale=1
+  [[ ! -f "$web/dist/server/entry.mjs" && ! -f "$web/dist/_worker.js/index.js" || "$(cat "$RUN/$name.built" 2>/dev/null)" != "$head" ]] && stale=1
   if healthy "$port" && [[ $stale == 0 ]]; then SUMMARY+=("$name|$port|already up"); continue; fi
   if healthy "$port"; then
     echo "  code changed since the running build: restarting"
@@ -62,8 +62,10 @@ for row in "${VARIANTS[@]}"; do
   fi
 
   # exec: the recorded pid is node itself; the redirects detach it from this script's stdout
+  # Cloudflare-adapter branches (wrangler.jsonc) run through `pnpm preview` (wrangler dev); the rest use the node adapter.
+  if [[ -f "$web/wrangler.jsonc" ]]; then serve=(pnpm preview); else serve=(node --env-file-if-exists=../../.env ./dist/server/entry.mjs); fi
   (cd "$web" && exec env APP_URL="http://127.0.0.1:$port" PORT="$port" HOST=127.0.0.1 \
-    nohup node --env-file-if-exists=../../.env ./dist/server/entry.mjs) </dev/null >"$RUN/$name.log" 2>&1 &
+    nohup "${serve[@]}") </dev/null >"$RUN/$name.log" 2>&1 &
   echo $! >"$RUN/$name.pid"
   for _ in $(seq 1 60); do healthy "$port" && break; sleep 0.5; done
   if healthy "$port"; then SUMMARY+=("$name|$port|up"); else SUMMARY+=("$name|$port|FAILED: no /api/health (see .run/$name.log)"); fi

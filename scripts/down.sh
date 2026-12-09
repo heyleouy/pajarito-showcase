@@ -10,8 +10,19 @@ for row in "${VARIANTS[@]}"; do
   pidfile=".run/$name.pid"
   [[ -f "$pidfile" ]] || continue
   pid="$(cat "$pidfile")"
-  if lsof -nP -a -p "$pid" -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
-    kill "$pid" && echo "stopped $name (:$port)"
+  # the recorded pid is the server itself (node adapter) or its parent (pnpm > wrangler > workerd)
+  owned=0
+  for l in $(lsof -nP -tiTCP:"$port" -sTCP:LISTEN 2>/dev/null); do
+    p=$l
+    while [[ -n "$p" && "$p" -gt 1 ]]; do
+      [[ "$p" == "$pid" ]] && owned=1 && break
+      p="$(ps -o ppid= -p "$p" 2>/dev/null | tr -d ' ')"
+    done
+  done
+  if [[ $owned == 1 ]]; then
+    pkill -P "$pid" 2>/dev/null
+    for l in $(lsof -nP -tiTCP:"$port" -sTCP:LISTEN 2>/dev/null); do kill "$l" 2>/dev/null; done
+    kill "$pid" 2>/dev/null; echo "stopped $name (:$port)"
   fi
   rm -f "$pidfile"
 done
