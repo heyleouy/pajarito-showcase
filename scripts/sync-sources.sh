@@ -37,4 +37,17 @@ for c in fluid-command quiet-data pacific-native; do
     put $v $s@390.png $s@mobile.png
   done
 done
+# Liquid Glass (Magic Patterns, Azul): its own export folder, one render per frame and viewport.
+LG="${LG_RENDERS_DIR:-$PAJARITO_ROOT/pajarito-master-workspace/design-sources/magicpatterns-liquid-glass/renders}"
+lg() { # frame screen
+  for w in desktop mobile; do
+    [[ -f "$LG/$1@$w.png" ]] || { echo "missing liquid-glass $1@$w" >&2; continue; }
+    mkdir -p "$DST/liquid-glass" && cp "$LG/$1@$w.png" "$DST/liquid-glass/$2@$w.png"
+  done
+}
+for w in desktop mobile; do mkdir -p "$DST/liquid-glass" && cp "$LG/app-explorar@$w-selected-none.png" "$DST/liquid-glass/explore@$w.png"; done
+lg app-inicio dashboard; lg app-detalle-de-pedido demand-detail; lg app-publicar-pedido demand-new
+lg app-mis-pedidos my-demands; lg app-propuestas proposals; lg app-conexiones connections
+lg app-detalle-de-conexion connection-detail; lg app-notificaciones notifications; lg app-perfil profile
+lg app-configuracion settings; lg publico-landing landing; lg publico-ingresar login
 echo "sources: $(find "$DST" -name '*.png' | wc -l | tr -d ' ') files in $DST"

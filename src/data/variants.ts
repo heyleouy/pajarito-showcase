@@ -144,6 +144,16 @@ export const VARIANTS: Variant[] = [
     covered: ['Explorar, con detalle, filtros y modal de propuesta'],
     extras: MPATH_EXTRAS,
   },
+  {
+    name: 'liquid-glass',
+    port: 4411,
+    tool: 'Magic Patterns',
+    concept: 'Liquid Glass · Azul',
+    pitch: 'Vidrio para la navegación y los paneles, tarjetas tipográficas en grilla, tema azul.',
+    sourceUrl: 'https://www.magicpatterns.com/os/pJxDERTi8tYm5ZPXmQEntn',
+    covered: ['Todas las pantallas: públicas, app y admin', 'Design system'],
+    extras: {},
+  },
 ];
 
 export const branchOf = (v: Variant) => `ui/${v.name}`;

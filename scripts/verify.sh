@@ -49,4 +49,7 @@ echo "▸ restoring the local database: super admin + demo data"
 root="$PAJARITO_ROOT/pajarito-platform"
 (cd "$root" && pnpm db:reset </dev/null >"$OUT/restore.log" 2>&1 && pnpm db:seed:demo </dev/null >>"$OUT/restore.log" 2>&1) \
   && echo "  restored" || echo "  RESTORE FAILED (see $OUT/restore.log)"
+# Personal team accounts live outside the repo (~/.config/pajarito); re-create them when present.
+team="${PAJARITO_TEAM_SEED:-$HOME/.config/pajarito/seed-team.sh}"
+if [ -x "$team" ]; then "$team" >>"$OUT/restore.log" 2>&1 && echo "  team accounts restored" || echo "  TEAM SEED FAILED (see $OUT/restore.log)"; fi
 column -t -s $'\t' "$SUMMARY"

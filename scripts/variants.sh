@@ -11,6 +11,7 @@ VARIANTS=(
   "magicpath-fluid-command 4408 ui/magicpath-fluid-command"
   "magicpath-quiet-data 4409 ui/magicpath-quiet-data"
   "magicpath-pacific-native 4410 ui/magicpath-pacific-native"
+  "liquid-glass 4411 ui/liquid-glass"
 )
 PAJARITO_ROOT="${PAJARITO_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 VARIANTS_DIR="${VARIANTS_DIR:-$PAJARITO_ROOT/ui-variants}"
